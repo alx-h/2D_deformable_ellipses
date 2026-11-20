@@ -6,7 +6,7 @@ CONFIG = SimConfig(interaction = "morse", deformable = True, aspect_ratio = 1.0,
 # packing fraction and system size
 CONFIG.set_syspar(phi = 0.8, L= 20)
 # activity
-CONFIG.set_actpar(v0 = 0.0, D_r = 0.01, P_act = 0., A_act = 0., B_act = 0.5)
+CONFIG.set_actpar(v0 = 0.0, D_r = 0.01, P_act = 0., A_act = -0.1, B_act = -0.1)
 # Deformable-particle parameters
 CONFIG.set_defpar(tau = 3, mu = 0.5 ,K = 1.0, incom_K = False)
 # simulation run

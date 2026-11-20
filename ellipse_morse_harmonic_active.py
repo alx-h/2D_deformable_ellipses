@@ -433,8 +433,8 @@ def integrate_state_cpu(x, y, theta, Lmda, lmda_major, lmda_minor, Fx, Fy, torqu
     sqrt_2Dstrdt = math.sqrt(2.0*D_str* dt_step)
 
     # Prepare active variables before loop
-    stressact = (P_act != 0) and (A_act != 0) and (B_act != 0)
-    if stressact:
+    stresspass = (P_act == 0) and (A_act == 0) and (B_act == 0)
+    if not stresspass:
         Kfrac = 2*K*tau / (B_act * R_0)
         Mfrac = 2*mu*tau / (B_act * R_0)
         # Mfrac should be calculated inside loop if mu_dynamic is required
@@ -474,7 +474,7 @@ def integrate_state_cpu(x, y, theta, Lmda, lmda_major, lmda_minor, Fx, Fy, torqu
             sxy[i] = - sxy[i]
             syx[i] = - syx[i]
 
-            if not stressact:
+            if stresspass:
                 if(incom_K):
 
                     dL00 = -(L00 - L00_0) / tau + R_0 / (4.0 * tau * mu_dynamic) * (sxx[i] - syy[i])
