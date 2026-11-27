@@ -434,10 +434,6 @@ def integrate_state_cpu(x, y, theta, Lmda, lmda_major, lmda_minor, Fx, Fy, torqu
 
     # Prepare active variables before loop
     stresspass = (P_act == 0) and (A_act == 0) and (B_act == 0)
-    if not stresspass:
-        Kfrac = 2*K*tau / (B_act * R_0)
-        Mfrac = 2*mu*tau / (B_act * R_0)
-        # Mfrac should be calculated inside loop if mu_dynamic is required
     
     for i in prange(n):
         th = theta[i]
@@ -488,37 +484,34 @@ def integrate_state_cpu(x, y, theta, Lmda, lmda_major, lmda_minor, Fx, Fy, torqu
                     dL10 = -(L10 - L10_0) / tau + R_0 / (2.0 * tau * mu_dynamic) * syx[i]
             else:
 
-                dL00 = (1/(B_act*(Mfrac+1)*(Kfrac+1)+B_act) *
+                dL00 = ( 1 / ( (2*K + B_act*R_0/tau)*(2*mu_dynamic + B_act*R_0/tau)*tau ) *
                     (
-                    (Mfrac+2)*sxx[i] + Mfrac*syy[i] 
-                    -2*Kfrac/R_0 * (Mfrac+1) * (L00-L00_0)
-                    +2*mu/R_0 * (L11-L11_0)
-                    -2*(Mfrac+1) * P_act
-                    -A_act * (Mfrac+2) * L00
-                    -A_act * Mfrac * L11
+                    R_0*(K+mu_dynamic+B_act*R_0/tau)*(sxx[i] - A_act * L00)
+                    -R_0*(K-mu_dynamic) * (syy[i] - A_act*L11)
+                    -( 4*mu_dynamic*K + B_act*R_0/tau * (K+mu_dynamic) )*(L00-L00_0)
+                    -( (B_act*R_0/tau)*(K-mu_dynamic) ) * (L11-L11_0)
+                    - P_act*R_0*(2*mu_dynamic + B_act*R_0/tau)
                     ))
 
-                dL11 = (1/(B_act*(Mfrac+1)*(Kfrac+1)+B_act) *
+                dL11 = ( 1 / ((2*K + B_act*R_0/tau)*(2*mu_dynamic + B_act*R_0/tau)*tau) *
                     (
-                    -Kfrac*sxx[i] + (Kfrac+2)*syy[i] 
-                    +2*Kfrac/R_0 * (L00-L00_0)
-                    -2*mu/R_0 * (Kfrac+1) * (L11-L11_0)
-                    +A_act * Kfrac * L00
-                    -A_act * (Kfrac+2) * L11
+                    R_0*(K+mu_dynamic+B_act*R_0/tau)*(syy[i] - A_act * L11)
+                    -R_0*(K-mu_dynamic) * (sxx[i] - A_act*L00)
+                    -( 4*mu_dynamic*K + B_act*R_0/tau * (K+mu_dynamic) )*(L11-L11_0)
+                    -( (B_act*R_0/tau)*(K-mu_dynamic) ) * (L00-L00_0)
+                    - P_act*R_0*(2*mu_dynamic + B_act*R_0/tau)
                     ))
 
-                dL01 = (1/(B_act*(Mfrac+1)) *
+                dL01 = (1/(2*mu_dynamic*tau + B_act*R_0) *
                     (
-                    sxy[i]
-                    -2*mu * (L01-L01_0)
-                    -A_act * L01
+                    R_0 * (sxy[i]-A_act*L01)
+                    -2*mu_dynamic * (L01-L01_0)
                     ))
 
-                dL10 = (1/(B_act*(Mfrac+1)) *
+                dL10 = (1/(2*mu_dynamic*tau + B_act*R_0) *
                     (
-                    sxy[i]
-                    -2*mu * (L10-L10_0)
-                    -A_act * L10
+                    R_0 * (syx[i]-A_act*L10)
+                    -2*mu_dynamic * (L10-L10_0)
                     ))
 
 
